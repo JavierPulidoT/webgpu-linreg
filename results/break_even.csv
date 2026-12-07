@@ -1,0 +1,21 @@
+baseline,d,break_even_n
+python-numpy,2,1000000
+python-numpy,8,no alcanzado
+python-numpy,10,10000
+python-numpy,100,100000
+python-tf-cpu,2,1000
+python-tf-cpu,8,20640
+python-tf-cpu,10,1000
+python-tf-cpu,100,1000
+python-torch-cpu,2,100000
+python-torch-cpu,8,no alcanzado
+python-torch-cpu,10,1000000
+python-torch-cpu,100,no alcanzado
+tfjs-webgl,2,1000
+tfjs-webgl,8,20640
+tfjs-webgl,10,1000
+tfjs-webgl,100,1000
+tfjs-webgpu,2,1000
+tfjs-webgpu,8,20640
+tfjs-webgpu,10,1000
+tfjs-webgpu,100,1000
