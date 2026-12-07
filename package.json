@@ -1,0 +1,22 @@
+{
+  "name": "webgpu-linreg",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Regresión lineal vectorizada en WebGPU (WGSL) comparada con TensorFlow.js y TensorFlow/PyTorch",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-webgpu": "^4.22.0",
+    "chart.js": "^4.4.7"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.51",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

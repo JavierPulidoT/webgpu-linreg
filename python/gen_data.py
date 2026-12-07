@@ -1,4 +1,4 @@
-﻿"""
+"""
 gen_data.py — Genera los datasets X, y para el proyecto de regresión lineal en WebGPU.
 
 Modelo sintético:  y = X·w_real + b_real + ruido
@@ -7,6 +7,9 @@ Por cada combinación (N, D) crea una carpeta data/N{N}_D{D}/ con:
   X.bin      float32, row-major, forma N x (D+1)  (última columna = 1, el sesgo)
   y.bin      float32, forma N
   meta.json  N, D, semilla, w/b reales y la solución exacta (theta_ref, mse_ref)
+
+Los mismos archivos los leen el navegador (WebGPU y TF.js) y los scripts de Python,
+así todas las implementaciones entrenan con datos idénticos.
 
 Uso:
   python gen_data.py                 # rejilla completa
@@ -24,6 +27,7 @@ NOISE_STD = 0.1
 
 
 def standardize(X):
+    """Media 0 y desviación 1 por columna. Sin esto el descenso de gradiente converge mal."""
     mu = X.mean(axis=0)
     sd = X.std(axis=0)
     sd[sd == 0] = 1.0
@@ -31,16 +35,18 @@ def standardize(X):
 
 
 def save_dataset(out_dir, X, y, extra_meta):
+    """Agrega la columna de sesgo, calcula la solución exacta y guarda en binario."""
     N, D = X.shape
-    Xb = np.hstack([X, np.ones((N, 1))]).astype(np.float32)
+    Xb = np.hstack([X, np.ones((N, 1))]).astype(np.float32)  # columna de unos = sesgo
     y = y.astype(np.float32)
 
+    # Solución exacta en float64: referencia de "verdad" para medir precisión
     theta_ref, *_ = np.linalg.lstsq(Xb.astype(np.float64), y.astype(np.float64), rcond=None)
     resid = Xb.astype(np.float64) @ theta_ref - y
     mse_ref = float(np.mean(resid ** 2))
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    Xb.tofile(out_dir / "X.bin")
+    Xb.tofile(out_dir / "X.bin")  # float32 little-endian, igual que Float32Array en JS
     y.tofile(out_dir / "y.bin")
     meta = {
         "N": N,
@@ -70,7 +76,7 @@ def make_synthetic(N, D, seed):
 
 
 def make_california():
-    from sklearn.datasets import fetch_california_housing
+    from sklearn.datasets import fetch_california_housing  # requiere scikit-learn e internet
     data = fetch_california_housing()
     X = standardize(data.data)
     return X, data.target, {"source": "california_housing"}
@@ -79,8 +85,8 @@ def make_california():
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="data")
-    p.add_argument("--quick", action="store_true")
-    p.add_argument("--california", action="store_true")
+    p.add_argument("--quick", action="store_true", help="solo N=1e3 y 1e4")
+    p.add_argument("--california", action="store_true", help="agregar dataset real")
     args = p.parse_args()
 
     Ns = [1_000, 10_000] if args.quick else [1_000, 10_000, 100_000, 1_000_000]

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Regresión lineal en WebGPU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>Regresión lineal en WebGPU</h1>
+        <p class="lede">Descenso de gradiente en shaders WGSL propios, comparado con TensorFlow.js en el mismo navegador.</p>
+      </div>
+      <dl class="device" id="device">
+        <div><dt>GPU</dt><dd id="dev-gpu">detectando…</dd></div>
+        <div><dt>Timestamps</dt><dd id="dev-ts">—</dd></div>
+        <div><dt>Máx. buffer</dt><dd id="dev-buf">—</dd></div>
+      </dl>
+    </header>
+
+    <main class="layout">
+      <aside class="controls">
+        <fieldset>
+          <legend>Datos</legend>
+          <label>Dataset
+            <select id="dataset"></select>
+          </label>
+          <p class="hint" id="dataset-hint"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Entrenamiento</legend>
+          <label>Épocas <input id="epochs" type="number" min="1" value="200" /></label>
+          <label>Tasa de aprendizaje α <input id="alpha" type="number" step="0.01" min="0.0001" value="0.1" /></label>
+          <label>Registrar MSE cada <input id="logEvery" type="number" min="1" value="5" /></label>
+          <label>Repeticiones medidas <input id="reps" type="number" min="1" value="3" /></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Implementaciones</legend>
+          <label class="check"><input type="checkbox" name="impl" value="webgpu" checked /> WebGPU propio (WGSL)</label>
+          <label class="check"><input type="checkbox" name="impl" value="tfjs-webgpu" checked /> TF.js, backend WebGPU</label>
+          <label class="check"><input type="checkbox" name="impl" value="tfjs-webgl" checked /> TF.js, backend WebGL</label>
+          <label class="check"><input type="checkbox" name="impl" value="tfjs-cpu" /> TF.js, backend CPU (lento)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Ajustes del kernel WebGPU</legend>
+          <label>Hilos por workgroup <select id="wg"></select></label>
+          <label>Disposición de X
+            <select id="layout">
+              <option value="col">Por columnas (accesos contiguos)</option>
+              <option value="row">Por filas (como el archivo)</option>
+            </select>
+          </label>
+          <label>Épocas por envío a la GPU
+            <select id="perSubmit">
+              <option value="0">Todas en un envío</option>
+              <option value="100">100</option>
+              <option value="10">10</option>
+              <option value="1">1</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <div class="actions">
+          <button id="run-one" class="primary">Medir este dataset</button>
+          <button id="run-grid">Medir todos los datasets</button>
+          <button id="stop" disabled>Detener</button>
+        </div>
+        <div class="actions secondary">
+          <button id="dl-csv" disabled>Descargar resultados (CSV)</button>
+          <button id="dl-json" disabled>Descargar curvas de MSE (JSON)</button>
+          <button id="clear" disabled>Borrar resultados</button>
+        </div>
+      </aside>
+
+      <section class="output">
+        <p class="status" id="status" role="status">Elige un dataset y pulsa “Medir este dataset”.</p>
+
+        <figure class="chart-box">
+          <figcaption>Convergencia del MSE <span id="chart-dataset"></span></figcaption>
+          <div class="chart-wrap"><canvas id="chart" aria-label="Curva de MSE por época para cada implementación"></canvas></div>
+        </figure>
+
+        <div class="table-box">
+          <h2>Mediciones</h2>
+          <p class="hint">Mediana de las repeticiones medidas (la de calentamiento se descarta). Tiempos en milisegundos.</p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Dataset</th>
+                  <th scope="col">Implementación</th>
+                  <th scope="col" class="num">ms / época</th>
+                  <th scope="col" class="num">Entrenar</th>
+                  <th scope="col" class="num">Subir datos</th>
+                  <th scope="col" class="num">Compilar</th>
+                  <th scope="col" class="num">MSE final</th>
+                  <th scope="col" class="num">R²</th>
+                  <th scope="col" class="num">|Δθ| máx.</th>
+                </tr>
+              </thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="empty">Todavía no hay mediciones. Cada fila aparecerá aquí al terminar.</p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
