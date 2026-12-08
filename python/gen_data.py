@@ -15,6 +15,7 @@ Uso:
   python gen_data.py                 # rejilla completa
   python gen_data.py --quick         # solo datasets pequeños, para probar
   python gen_data.py --california    # agrega California Housing (dataset real)
+  python gen_data.py --max-n 100000  # sin los datasets de 10^6 filas (versión web pública)
 """
 import argparse
 import json
@@ -87,9 +88,13 @@ def main():
     p.add_argument("--out", default="data")
     p.add_argument("--quick", action="store_true", help="solo N=1e3 y 1e4")
     p.add_argument("--california", action="store_true", help="agregar dataset real")
+    p.add_argument("--max-n", type=int, default=None,
+                   help="omitir datasets con más filas (p. ej. 100000 para la versión web pública)")
     args = p.parse_args()
 
     Ns = [1_000, 10_000] if args.quick else [1_000, 10_000, 100_000, 1_000_000]
+    if args.max_n:
+        Ns = [n for n in Ns if n <= args.max_n]
     Ds = [2, 10, 100]
     out = Path(args.out)
 

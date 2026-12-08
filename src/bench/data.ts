@@ -11,6 +11,9 @@ export interface Dataset {
   mseRef: number;
 }
 
+// En local BASE_URL es "/"; en GitHub Pages es "/webgpu-linreg/".
+const BASE = import.meta.env.BASE_URL;
+
 export const DATASET_NAMES: string[] = [
   ...[1_000, 10_000, 100_000, 1_000_000].flatMap((n) => [2, 10, 100].map((d) => `N${n}_D${d}`)),
   'california',
@@ -21,7 +24,7 @@ export async function availableDatasets(): Promise<string[]> {
   const found = await Promise.all(
     DATASET_NAMES.map(async (name) => {
       try {
-        const r = await fetch(`/data/${name}/meta.json`, { method: 'HEAD' });
+        const r = await fetch(`${BASE}data/${name}/meta.json`, { method: 'HEAD' });
         const type = r.headers.get('content-type') || '';
         return r.ok && !type.includes('text/html') ? name : null;
       } catch {
@@ -33,7 +36,7 @@ export async function availableDatasets(): Promise<string[]> {
 }
 
 export async function loadDataset(name: string): Promise<Dataset> {
-  const base = `/data/${name}`;
+  const base = `${BASE}data/${name}`;
   let meta: any;
   try {
     meta = await (await fetch(`${base}/meta.json`)).json();

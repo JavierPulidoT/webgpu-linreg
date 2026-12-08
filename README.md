@@ -7,6 +7,16 @@ en Python, sobre la misma máquina.
 
 Proyecto final de la Maestría en Inteligencia Artificial.
 
+## Demo en línea
+
+**https://javierpulidot.github.io/webgpu-linreg/**
+
+La página se ejecuta por completo en tu navegador y con tu propia GPU: detecta el adaptador WebGPU
+de tu equipo y mide ahí mismo. Requiere un navegador con WebGPU (Chrome o Edge recientes).
+La versión en línea incluye los datasets de hasta 10⁵ filas y California Housing; los de 10⁶ filas
+se generan localmente con `python/gen_data.py`. GitHub Actions publica la página en cada push a `main`
+(`.github/workflows/deploy.yml`).
+
 ## Qué hace
 
 En cada época se aplica la actualización vectorizada
